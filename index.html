@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SBA Cloud Calculator</title>
+</head>
+
+<body>
+    <h1>Geometry Area Calculator</h1>
+    <p>Frontend hosted on Azure Web App.</p>
+    <button id="calcBtn">Calculate (Simulated)</button>
+    <p id="result"></p>
+
+    <script>
+        // Позже мы свяжем эту кнопку с Azure Function
+        document.getElementById('calcBtn').addEventListener('click', () => {
+            document.getElementById('result').innerText = "Backend not connected yet!";
+        });
+    </script>
+</body>
+
+</html>
