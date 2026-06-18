@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Software Automation Tools Azure Demo</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero" aria-labelledby="title">
+        <p class="eyebrow">Software Automation Tools</p>
+        <h1 id="title">Azure CI/CD Practice Dashboard</h1>
+        <p class="lead">
+          This Web App demonstrates a simple automated delivery pipeline with
+          GitHub Actions, Azure App Service, and Azure Functions.
+        </p>
+      </section>
+
+      <section class="grid" aria-label="Application status">
+        <article class="panel">
+          <span class="label">Web App</span>
+          <strong>Node.js App Service</strong>
+          <p>Serves the dashboard and exposes the local health endpoint.</p>
+          <a href="/health">Open health endpoint</a>
+        </article>
+
+        <article class="panel">
+          <span class="label">Azure Function</span>
+          <strong>HTTP Status API</strong>
+          <p>Returns a JSON status response from the serverless function.</p>
+          <a id="function-link" href="#" aria-disabled="true">Configure Function URL</a>
+        </article>
+
+        <article class="panel">
+          <span class="label">Automation</span>
+          <strong>GitHub Actions</strong>
+          <p>Builds, tests, packages, and deploys the Web App and Function App.</p>
+          <span class="status">CI/CD ready</span>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      fetch("/api/config")
+        .then((response) => response.json())
+        .then((config) => {
+          const link = document.getElementById("function-link");
+          if (config.functionStatusUrl) {
+            link.href = config.functionStatusUrl;
+            link.textContent = "Open function status";
+            link.removeAttribute("aria-disabled");
+          }
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>
+

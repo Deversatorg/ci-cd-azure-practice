@@ -1,0 +1,13 @@
+{
+  "name": "software-automation-tools-functionapp",
+  "version": "1.0.0",
+  "description": "Azure Functions HTTP API for Software Automation Tools practice.",
+  "scripts": {
+    "start": "func start"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
+

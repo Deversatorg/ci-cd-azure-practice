@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Web App",
+      "type": "shell",
+      "command": "npm start",
+      "options": {
+        "cwd": "${workspaceFolder}/webapp"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test Web App",
+      "type": "shell",
+      "command": "npm test",
+      "options": {
+        "cwd": "${workspaceFolder}/webapp"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Azure Function",
+      "type": "shell",
+      "command": "func start",
+      "options": {
+        "cwd": "${workspaceFolder}/functionapp"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
+

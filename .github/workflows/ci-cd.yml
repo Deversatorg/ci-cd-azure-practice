@@ -1,0 +1,108 @@
+name: CI/CD Azure Practice
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "20.x"
+  WEBAPP_PACKAGE: webapp.zip
+  FUNCTIONAPP_PACKAGE: functionapp.zip
+
+jobs:
+  build-and-test:
+    name: Build, test, and package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Test Web App
+        run: npm test --prefix webapp
+
+      - name: Package Web App
+        run: |
+          mkdir -p dist
+          cd webapp
+          zip -r ../dist/${{ env.WEBAPP_PACKAGE }} . -x "node_modules/*"
+
+      - name: Package Function App
+        run: |
+          mkdir -p dist
+          cd functionapp
+          zip -r ../dist/${{ env.FUNCTIONAPP_PACKAGE }} . -x "node_modules/*" "local.settings.json"
+
+      - name: Upload deployment packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-packages
+          path: dist/*.zip
+
+  deploy-webapp:
+    name: Deploy Web App to Azure
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    env:
+      AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+      AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+
+    steps:
+      - name: Download deployment packages
+        uses: actions/download-artifact@v4
+        with:
+          name: deployment-packages
+          path: dist
+
+      - name: Deploy Web App
+        if: env.AZURE_WEBAPP_NAME != '' && env.AZURE_WEBAPP_PUBLISH_PROFILE != ''
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ env.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: dist/${{ env.WEBAPP_PACKAGE }}
+
+      - name: Skip Web App deployment when secrets are missing
+        if: env.AZURE_WEBAPP_NAME == '' || env.AZURE_WEBAPP_PUBLISH_PROFILE == ''
+        run: echo "Set AZURE_WEBAPP_NAME and AZURE_WEBAPP_PUBLISH_PROFILE to enable Azure deployment."
+
+  deploy-functionapp:
+    name: Deploy Azure Function
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    env:
+      AZURE_FUNCTIONAPP_NAME: ${{ vars.AZURE_FUNCTIONAPP_NAME }}
+      AZURE_FUNCTIONAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
+
+    steps:
+      - name: Download deployment packages
+        uses: actions/download-artifact@v4
+        with:
+          name: deployment-packages
+          path: dist
+
+      - name: Deploy Azure Function
+        if: env.AZURE_FUNCTIONAPP_NAME != '' && env.AZURE_FUNCTIONAPP_PUBLISH_PROFILE != ''
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ env.AZURE_FUNCTIONAPP_NAME }}
+          package: dist/${{ env.FUNCTIONAPP_PACKAGE }}
+          publish-profile: ${{ env.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }}
+
+      - name: Skip Function deployment when secrets are missing
+        if: env.AZURE_FUNCTIONAPP_NAME == '' || env.AZURE_FUNCTIONAPP_PUBLISH_PROFILE == ''
+        run: echo "Set AZURE_FUNCTIONAPP_NAME and AZURE_FUNCTIONAPP_PUBLISH_PROFILE to enable Azure deployment."
+
